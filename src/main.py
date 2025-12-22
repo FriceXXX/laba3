@@ -23,7 +23,6 @@ def factorial_cmd(
         n: int = typer.Argument(..., help="Число для вычисления факториала"),
         recursive: bool = typer.Option(False, "--recursive", "-r", help="Использовать рекурсивный метод")
 ):
-    """Вычислить факториал числа"""
     try:
         if recursive:
             result = factorial_recursive(n)
@@ -42,7 +41,6 @@ def fibonacci(
         n: int = typer.Argument(..., help="Номер числа Фибоначчи"),
         recursive: bool = typer.Option(False, "--recursive", "-r", help="Использовать рекурсивный метод")
 ):
-    """Вычислить число Фибоначчи"""
     try:
         if recursive:
             result = fibo_recursive(n)
@@ -63,34 +61,28 @@ def sort(
         base: int = typer.Option(10, "--base", "-b", help="Основание для radix sort"),
         buckets: int = typer.Option(None, "--buckets", help="Количество ведер для bucket sort")
 ):
-    """Выполнить сортировку массива"""
     global current_array
 
     try:
-        # Получаем массив для сортировки
         if array is None:
             arr = current_array.copy()
         elif array.lower() == "current":
             arr = current_array.copy()
         elif array.startswith("[") and array.endswith("]"):
-            # Парсим массив из строки типа "[1, 2, 3]"
-            arr_str = array[1:-1]  # Убираем скобки
-            if arr_str.strip():  # Если есть содержимое
+            arr_str = array[1:-1]
+            if arr_str.strip():
                 arr = [int(x.strip()) for x in arr_str.split(",")]
             else:
                 arr = []
         elif " " in array:
-            # Парсим как числа через пробел
             arr = [int(x) for x in array.split()]
         else:
-            # Попробуем как одно число
             arr = [int(array)]
 
         if not arr:
             typer.echo("Массив пуст!", err=True)
             return
 
-        # Выбираем алгоритм сортировки
         algorithm = algorithm.lower()
         if algorithm == "bubble":
             sorted_arr = bubble_sort(arr)
@@ -101,7 +93,6 @@ def sort(
         elif algorithm == "radix":
             sorted_arr = radix_sort(arr, base)
         elif algorithm == "bucket":
-            # Для bucket sort преобразуем в float
             try:
                 float_arr = [float(x) for x in arr]
                 if buckets:
@@ -122,7 +113,6 @@ def sort(
         typer.echo(f"Исходный массив: {arr}")
         typer.echo(f"Отсортированный массив: {sorted_arr}")
 
-        # Сохраняем результат как текущий массив
         current_array = sorted_arr.copy()
 
     except ValueError as e:
@@ -137,12 +127,11 @@ def array(
         ctx: typer.Context,
         action: str = typer.Argument(..., help="Действие (show, set, add, clear)")
 ):
-    """Управление текущим массивом"""
+
     global current_array
 
     action = action.lower()
 
-    # Получаем все остальные аргументы как одну строку
     values = " ".join(ctx.args) if ctx.args else ""
     values = values.strip()
 
@@ -220,26 +209,25 @@ def stack(
         action: str = typer.Argument(..., help="Действие (create, push, pop, peek, min, show, clear)"),
         value: Optional[str] = typer.Argument(None, help="Значение для push")
 ):
-    """Работа со стеком"""
     global current_stack
 
     if action == "create":
         current_stack = Stack()
         typer.echo("Стек создан")
 
-    elif current_stack is None:
+    if current_stack is None:
         typer.echo("Стек не создан. Используйте 'stack create'", err=True)
         return
 
-    elif xaction == "push":
+    elif action == "push":
         if value is not None:
             try:
                 current_stack.push(int(value))
                 typer.echo(f"Добавлено значение: {value}")
             except ValueError:
-                typer.echo("Значение должно быть целым числом", err=True)
+                typer.echo("Значение должно быть целым", err=True)
         else:
-            typer.echo("Не указано значение. Используйте: stack push <value>", err=True)
+            typer.echo("Не указано значение. stack push <value>", err=True)
 
     elif action == "pop":
         try:
@@ -279,14 +267,9 @@ def stack(
 
 @app.command()
 def interactive():
-    """Интерактивный режим"""
-    typer.echo("Интерактивный режим алгоритмического мини-пакета")
-    typer.echo("Введите команды напрямую (например: 'factorial 5')")
-    typer.echo("Или 'help' для списка команд, 'exit' для выхода")
-
     while True:
         try:
-            user_input = input("\n>>> ").strip()
+            user_input = input("\n").strip()
 
             if user_input.lower() in ['exit', 'quit', 'q']:
                 typer.echo("Выход из интерактивного режима")
@@ -297,12 +280,10 @@ def interactive():
             elif not user_input:
                 continue
 
-            # Разбиваем ввод на команду и аргументы
             parts = user_input.split()
             command = parts[0]
             args = parts[1:] if len(parts) > 1 else []
 
-            # Обрабатываем основные команды
             if command == "factorial":
                 if not args:
                     typer.echo("Укажите число: factorial <n>")
@@ -367,7 +348,6 @@ def interactive():
                     typer.echo("Массив пуст!")
                     continue
 
-                # Выполняем сортировку
                 if algorithm == "bubble":
                     result = bubble_sort(arr)
                 elif algorithm == "quick":
@@ -541,16 +521,15 @@ def interactive():
 
 
 def print_help():
-    """Вывод справки"""
-    typer.echo("\nДОСТУПНЫЕ КОМАНДЫ:")
+    typer.echo("\nкоманды:")
     typer.echo("  factorial <n> [--recursive]  - вычислить факториал")
     typer.echo("  fibonacci <n> [--recursive]  - вычислить число Фибоначчи")
-    typer.echo("  sort <algorithm> [массив]    - сортировать массив")
-    typer.echo("      алгоритмы: bubble, quick, heap, counting, radix, bucket")
-    typer.echo("  array <action> [значения]    - работа с текущим массивом")
-    typer.echo("      действия: show, set, add, clear")
-    typer.echo("  stack <action> [value]       - работа со стеком")
-    typer.echo("      действия: create, push, pop, peek, min, show, clear")
+    typer.echo("  sort <algorithm> [массив]    - сортировка")
+    typer.echo("      доступные алгоритмы: bubble, quick, heap, counting, radix, bucket")
+    typer.echo("  array <action>               - работа с текущим массивом")
+    typer.echo("      доступные действия: show, set, add, clear")
+    typer.echo("  stack <action>               - работа со стеком")
+    typer.echo("      доступные действия: create, push, pop, peek, min, show, clear")
     typer.echo("  help                         - показать эту справку")
     typer.echo("  exit                         - выйти из программы")
 
